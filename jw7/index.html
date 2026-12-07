@@ -160,6 +160,23 @@
     .bat, .btn-success { flex: 1 1 auto; width: 100%; }
     .player-wrap { border-radius: 6px; }
   }
+/* Logo text style */
+#logoText {
+position: fixed;
+font-size: 4vw;
+padding: 40px;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+color: #ffffff2f;
+font-family: Arial, sans-serif;
+z-index: 99999;
+pointer-events: none;
+font-weight: bold;
+}
+@media only screen and (max-width: 767px) {
+#logoText {font-size: 7vw; /* Larger font size for mobile */}
+}
 </style>
 </head>
 <body>
@@ -182,6 +199,7 @@
 
     <div class="player-wrap">
       <div id="player"><h3>Loading the player…</h3></div>
+       <div id="logoText">kicktv.github.io </div>
     </div>
   </main>
 
@@ -224,7 +242,26 @@
         linktarget: '_blank'
       }
     };
+/* ------------------------- code Logo text  ------------------------- */
+    // Handle fullscreen detection to keep logo visible
+function moveLogoToFullscreen() {
+  const logo = document.getElementById('logoText');
+  const fullscreenElement = document.fullscreenElement;
 
+  if (fullscreenElement) {
+    fullscreenElement.appendChild(logo); // move inside fullscreen
+    logo.style.position = "absolute";
+  } else {
+    document.body.appendChild(logo); // move back to normal
+    logo.style.position = "fixed";
+  }
+}
+
+// Detect fullscreen changes for all browsers
+['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'msfullscreenchange']
+  .forEach(evt => document.addEventListener(evt, moveLogoToFullscreen));
+     /* ------------------------- code Logo text  ------------------------- */
+    
     /* ------------------------- helpers ------------------------- */
 
     function showError(message) {
