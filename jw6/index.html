@@ -1,13 +1,16 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta content='no-referrer' name='referrer'>
+<!DOCTYPE html>
+<!-- source deepseek -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#02C54C">
-<title>Test Stream  JWPlayer 7 </title>
+<title>Test Stream Video — JW Player</title>
 <style>
   :root{
-    --brand:      #ff6a1a;
-    --brand-dark: #ff9a1a;
-    --bg:         #eef7ff;
+    --brand:      #02C54C;
+    --brand-dark: #01a83f;
+    --bg:         #f3f4f4;
     --text:       #1f2933;
     --radius:     8px;
   }
@@ -30,8 +33,8 @@
   /* ---------- Header ---------- */
   .title {
     margin: 0;
-    padding: 5px 0px;
-    min-height: 45px;
+    padding: 14px 16px;
+    min-height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -160,29 +163,12 @@
     .bat, .btn-success { flex: 1 1 auto; width: 100%; }
     .player-wrap { border-radius: 6px; }
   }
-/* Logo text style */
-#logoText {
-position: fixed;
-font-size: 4vw;
-padding: 40px;
-top: 50%;
-left: 50%;
-transform: translate(-50%, -50%);
-color: #ffffff2f;
-font-family: Arial, sans-serif;
-z-index: 99999;
-pointer-events: none;
-font-weight: bold;
-}
-@media only screen and (max-width: 767px) {
-#logoText {font-size: 7vw; /* Larger font size for mobile */}
-}
 </style>
 </head>
 <body>
 
   <header>
-    <h1 class="title">Test Stream Video JWPlayer 7</h1>
+    <h1 class="title">Test Stream Video&nbsp;— JW Player</h1>
   </header>
 
   <main class="container">
@@ -199,12 +185,11 @@ font-weight: bold;
 
     <div class="player-wrap">
       <div id="player"><h3>Loading the player…</h3></div>
-       <div id="logoText">kicktv.github.io </div>
     </div>
   </main>
 
- <!-- Player library -->
-  <script src="/jwplayer6/jwplayer.js"></script>
+  <!-- Player library -->
+  <script src="https://kicktv.github.io/jwplayer6/jwplayer.js"></script>
   <script>window.jwplayer && (jwplayer.key = "xa1FfA65TEQXWfmC1LeJ1mrRfQygupE+vOSPmxcxUH0=");</script>
 
   <script>
@@ -225,42 +210,21 @@ font-weight: bold;
     var PLAYER_OPTIONS = {
       width:      '100%',
       height:     '100%',
-      image: 'https://www.bing.com/th?id=OHR.BlueDanube_ROW8965665045_1920x1080.jpg',
       stretching: 'uniform',
       autostart:  false,          // we call play() explicitly instead
       primary:    'html5',        // Flash is dead — HTML5 only
       androidhls: true,           // native HLS on Android
-      title:      'JW Player7',
-      aboutlink:  'https://flaxtv.blogspot.com/',
-      skin: {name:"bekle", active:"#f00", inactive:"#fff", background:"#0000002D",},
+      title:      'www.khaledtv.tk',
+      aboutlink:  '',
       logo: {
-        file:       'https://flaxtv.blogspot.com/favicon.ico',
+        file:       'https://www7.0zz0.com/2017/01/21/01/526944764.png',
         position:   'top-left',   // JW6 uses hyphenated values
         hide:       false,        // boolean, not the string 'false'
-        margin:     15,
-        link:       'https://flaxtv.blogspot.com/',
+        margin:     2,
+        link:       'http://www.khaledtv.tk',
         linktarget: '_blank'
       }
     };
-/* ------------------------- code Logo text  ------------------------- */
-    // Handle fullscreen detection to keep logo visible
-function moveLogoToFullscreen() {
-  const logo = document.getElementById('logoText');
-  const fullscreenElement = document.fullscreenElement;
-
-  if (fullscreenElement) {
-    fullscreenElement.appendChild(logo); // move inside fullscreen
-    logo.style.position = "absolute";
-  } else {
-    document.body.appendChild(logo); // move back to normal
-    logo.style.position = "fixed";
-  }
-}
-
-// Detect fullscreen changes for all browsers
-['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'msfullscreenchange']
-  .forEach(evt => document.addEventListener(evt, moveLogoToFullscreen));
-     /* ------------------------- code Logo text  ------------------------- */
 
     /* ------------------------- helpers ------------------------- */
 
@@ -288,8 +252,8 @@ function moveLogoToFullscreen() {
 
     /* ------------------------- player -------------------------- */
 
-function setupPlayer(url) {
-var options = Object.assign({}, PLAYER_OPTIONS, {file: 'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8' });
+    function setupPlayer(url) {
+      var options = Object.assign({}, PLAYER_OPTIONS, { file: url });
 
       player = jwplayer('player').setup(options);
 
