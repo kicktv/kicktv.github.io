@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص معلومات الدومين</title>
+<style>
+  :root {
+    --bg: #f3f5f7; --card: #ffffff; --text: #17222d;
+    --muted: #5d6b79; --accent: #0b6e8a; --border: #d8dee4; --err: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10161c; --card: #19222b; --text: #e8eef3;
+      --muted: #93a2b0; --accent: #4cc2e0; --border: #2b3844; --err: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .box {
+    width: 100%; max-width: 480px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 16px; }
+  .row { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; padding: 12px; font-size: 1rem;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); direction: ltr; text-align: left;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button {
+    padding: 12px 18px; font-size: 1rem; border: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; cursor: pointer; font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) { button { color: #06222b; } }
+  button:disabled { opacity: .6; cursor: wait; }
+  #result { margin-top: 20px; }
+  dl { margin: 0; }
+  .item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .item:last-child { border-bottom: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; direction: ltr; text-align: left; word-break: break-all; }
+  .error { color: var(--err); margin: 0; }
+</style>
+</head>
+<body>
+<main class="box">
+  <h1>فحص معلومات الدومين</h1>
+  <div class="row">
+    <input id="domain" type="text" placeholder="example.com" autocomplete="off" autocapitalize="off">
+    <button id="btn">فحص</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+const input = document.getElementById('domain');
+const btn = document.getElementById('btn');
+const out = document.getElementById('result');
+
+function showError(msg) {
+  out.innerHTML = '';
+  const p = document.createElement('p');
+  p.className = 'error';
+  p.textContent = msg;
+  out.appendChild(p);
+}
+
+function showResult(rows) {
+  out.innerHTML = '';
+  const dl = document.createElement('dl');
+  rows.forEach(([label, value]) => {
+    const item = document.createElement('div');
+    item.className = 'item';
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    dd.textContent = value || 'غير معروف';
+    item.append(dt, dd);
+    dl.appendChild(item);
+  });
+  out.appendChild(dl);
+}
+
+function cleanDomain(v) {
+  v = v.trim().toLowerCase();
+  v = v.replace(/^https?:\/\//, '').replace(/^www\./, '');
+  return v.split('/')[0].split(':')[0];
+}
+
+function isValidDomain(d) {
+  return /^(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]{0,61}[a-z0-9\u00a1-\uffff])?\.)+[a-z\u00a1-\uffff]{2,63}$/.test(d);
+}
+
+// تحويل الدومين إلى IP عبر Google DNS-over-HTTPS
+async function resolveIP(domain) {
+  const res = await fetch('https://dns.google/resolve?name=' + encodeURIComponent(domain) + '&type=A');
+  const data = await res.json();
+  const record = (data.Answer || []).find(a => a.type === 1);
+  return record ? record.data : null;
+}
+
+// جلب الموقع الجغرافي للـ IP
+async function geoLookup(ip) {
+  const res = await fetch('https://ipwho.is/' + encodeURIComponent(ip));
+  return res.json();
+}
+
+function countryNameAr(code, fallback) {
+  try {
+    return new Intl.DisplayNames(['ar'], { type: 'region' }).of(code) || fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+async function lookup() {
+  const domain = cleanDomain(input.value);
+  if (!domain) return showError('اكتب اسم الدومين أولاً');
+  if (!isValidDomain(domain)) return showError('اسم الدومين غير صحيح');
+
+  btn.disabled = true;
+  out.textContent = 'جارٍ الفحص...';
+
+  try {
+    const ip = await resolveIP(domain);
+    if (!ip) return showError('تعذر العثور على عنوان IP لهذا الدومين');
+
+    const geo = await geoLookup(ip);
+    if (!geo.success) return showError('تعذر جلب موقع السيرفر، حاول لاحقاً');
+
+    showResult([
+      ['الدومين', domain],
+      ['عنوان IP', ip],
+      ['بلد السيرفر', countryNameAr(geo.country_code, geo.country)],
+      ['المدينة', geo.city],
+      ['مزود الاستضافة', geo.connection && (geo.connection.isp || geo.connection.org)]
+    ]);
+  } catch (e) {
+    showError('حدث خطأ في الاتصال، حاول مرة أخرى');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', lookup);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
+</script>
+</body>
+</html>
+<!-- source claude -->
